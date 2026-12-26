@@ -1,0 +1,8 @@
+# Default owner for everything in this repository.
+* @akash-dudhbhate
+
+# Design documents and security-sensitive prototype code always
+# get an explicit owner review.
+*.md @akash-dudhbhate
+prototype/ @akash-dudhbhate
+.github/ @akash-dudhbhate
