@@ -136,14 +136,14 @@ def make_fund(seed, j):
             amt = rng.randint(1, 1_000_000)
             r = L.fund("a", amt, "f")
             self.assertEqual(L.balance("a"), amt)
-            self.assertEqual(L.balance("__clearing__"), -amt)
+            self.assertEqual(L.balance("__clearing_INR__"), -amt)
             self.assertTrue(all(e.kind == "funding" for e in r.entries))
         elif variant == 1:  # repeated funds accumulate on same clearing
             L = Ledger(); L.open_account("a"); L.open_account("b")
             x, y = rng.randint(1, 5000), rng.randint(1, 5000)
             L.fund("a", x, "f1"); L.fund("b", y, "f2"); L.fund("a", y, "f3")
             self.assertEqual((L.balance("a"), L.balance("b")), (x + y, y))
-            self.assertEqual(L.balance("__clearing__"), -(x + 2 * y))
+            self.assertEqual(L.balance("__clearing_INR__"), -(x + 2 * y))
         elif variant == 2:  # non-INR via explicit clearing account
             cur = rng.choice(CURRENCIES[1:])
             L = Ledger(); L.open_account("a", cur)
@@ -151,14 +151,14 @@ def make_fund(seed, j):
             L.fund("a", amt, "f", clearing=f"__clr_{cur}__")
             self.assertEqual(L.balance("a"), amt)
             self.assertEqual(L.balance(f"__clr_{cur}__"), -amt)
-        elif variant == 3:  # default clearing is INR: funding USD acct via it errors
+        elif variant == 3:  # per-currency default clearing: INR + USD both fund
             L = Ledger(); L.open_account("inr", "INR"); L.open_account("usd", "USD")
-            L.fund("inr", rng.randint(1, 5000), "f1")
-            n = len(L.entries())
-            with self.assertRaises(LedgerError):
-                L.fund("usd", 100, "f2")
-            self.assertEqual(len(L.entries()), n)
-            self.assertEqual(L.balance("usd"), 0)
+            x = rng.randint(1, 5000)
+            L.fund("inr", x, "f1")
+            L.fund("usd", 100, "f2")
+            self.assertEqual(L.balance("usd"), 100)
+            self.assertEqual(L.balance("__clearing_INR__"), -x)
+            self.assertEqual(L.balance("__clearing_USD__"), -100)
         elif variant == 4:  # fund then spend exactly the funded amount
             L = Ledger(); L.open_account("a"); L.open_account("b")
             amt = rng.randint(1, 50_000)
@@ -175,7 +175,7 @@ def make_fund(seed, j):
             amt = rng.randint(10**12, 10**17)
             L.fund("a", amt, "f")
             self.assertEqual(L.balance("a"), amt)
-            self.assertEqual(L.balance("__clearing__"), -amt)
+            self.assertEqual(L.balance("__clearing_INR__"), -amt)
         assert_reconciled(self, L)
     return test
 
@@ -526,7 +526,7 @@ def make_reverse(seed, j):
             L2 = Ledger(); L2.open_account("a")
             r = L2.fund("a", x, "f")
             L2.reverse(r, "rev")
-            self.assertEqual((L2.balance("a"), L2.balance("__clearing__")), (0, 0))
+            self.assertEqual((L2.balance("a"), L2.balance("__clearing_INR__")), (0, 0))
             L = L2
         elif variant == 4:  # reverse an FX receipt: both currencies restored
             L.open_account("usd", "USD")
@@ -771,7 +771,7 @@ def make_random_walk(seed, j):
             self.assertEqual(L.balance(n), model[n])
             self.assertGreaterEqual(model[n], 0)
         self.assertEqual(sum(model.values()), total_funded)
-        self.assertEqual(L.balance("__clearing__"), -total_funded)
+        self.assertEqual(L.balance("__clearing_INR__"), -total_funded)
         assert_reconciled(self, L)
     return test
 
@@ -885,7 +885,7 @@ def make_concurrency(seed, j):
             errors = _run_threads(self, [
                 (lambda n=n: L.fund(n, 100, f"f-{n}")) for n in names])
             self.assertEqual(errors, [])
-            self.assertEqual(L.balance("__clearing__"), -800)
+            self.assertEqual(L.balance("__clearing_INR__"), -800)
             for n in names:
                 self.assertEqual(L.balance(n), 100)
         else:  # concurrent reversal, same key: restored exactly once
