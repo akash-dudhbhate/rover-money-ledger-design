@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue
+    url: https://github.com/akash-dudhbhate/rover-money-ledger-design/blob/main/SECURITY.md
+    about: Please report security problems privately, not as a public issue.
+  - name: Design discussion
+    url: https://github.com/akash-dudhbhate/rover-money-ledger-design/discussions
+    about: Open-ended trade-off discussion belongs in Discussions; concrete defects belong in issues.

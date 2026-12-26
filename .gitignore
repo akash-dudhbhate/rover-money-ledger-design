@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Test / coverage output
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local secrets and environment — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+*-credentials.json
+service-account*.json
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+.aws/
+.netrc
+.npmrc
+.pypirc
+
+# Logs / scratch
+*.log
+tmp/

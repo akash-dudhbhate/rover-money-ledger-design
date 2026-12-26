@@ -1,0 +1,8 @@
+# Keep GitHub Actions versions current (supply-chain hygiene).
+# Prototype code is stdlib-only, so there are no package dependencies.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
