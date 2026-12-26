@@ -7,9 +7,14 @@ transaction so a forged receipt cannot mint money, and tampering breaks
 the hash chain (tested).
 
 > **Proof, one command:** `cd prototype && python3 -m unittest test_ledger test_ledger_security test_ledger_audit_regressions test_option4_fuzz_10k`
-> → **10,665 tests pass** (stdlib only: 15 invariant + 30 security/rounding/DSA
-> + 20 adversarial-audit regressions + 10,600 seeded generated cases).
-> Benchmark: `python3 benchmark_ledger.py`
+> → **10,740 tests pass** (stdlib only: 15 invariant + 30 security/rounding/DSA
+> + 95 adversarial-audit regressions + 10,600 seeded generated cases).
+> Plus **2,408 distinct attack scenarios** executed by
+> `python3 attack_scenarios.py` (categorical combinations, counted
+> separately from seeded cases; catalog in `ATTACK-SCENARIOS.md`).
+> Benchmarks: `python3 benchmark_ledger.py` and
+> `python3 benchmark_db_speed.py` (SQLite model + latency percentiles).
+> Testing coverage/evidence: [`TESTING.md`](TESTING.md)
 
 By Akash Dudhbhate. This is Option 4 of the Rover system-design
 challenge, built completely as supporting work. The main submission
@@ -33,10 +38,30 @@ One design per repository, not all in one.
   statement index, HMAC chain.
 - `prototype/test_ledger_audit_regressions.py` — adversarial-audit
   regressions (system account named as source minting money, hold-id
-  race, capture-after-expiry, regex-newline bypass, index tamper).
+  race, capture-after-expiry, regex-newline bypass, index tamper,
+  frozen FX-clearing debit bypass, clearing-name poisoning,
+  half-opened-account race, int/str subclass type confusion reversing
+  transfer direction / impersonating accounts, reconcile blind to
+  idempotency/reversed/system-flag/heap tamper, failed FX creating
+  clearing accounts, FX-to-own-clearing burn, fingerprint/reversal
+  semantic tamper, captured-hold reactivation, lock/audit aliasing,
+  reconcile false-tamper under concurrent holds/freeze/audit,
+  clearing-name length-cap bypass, aggregate held-total cap,
+  NFD/fullwidth/invisible identifier impersonation, reserved-prefix
+  and clearing-lookalike accounts, unbounded reversal tx_id growth,
+  receipt-subclass reconcile blindness, re-entrant clock
+  deadlock/mutation-during-rejection, audit backdating,
+  Entry-subclass statement/receipt reconcile blindness,
+  funding-from-FX-clearing semantic gap).
 - `prototype/test_option4_fuzz_10k.py` — 10,000+ generated
   property/fuzz tests, seeded and deterministic.
-- `prototype/benchmark_ledger.py` — benchmark.
+- `prototype/attack_scenarios.py` — 2,408 distinct attack scenarios
+  (13 families, categorical matrix) executed with invariant checks.
+- `prototype/benchmark_ledger.py` — throughput benchmark.
+- `prototype/benchmark_db_speed.py` — SQLite store-model DB-speed +
+  latency percentiles (not production DB proof; see `TESTING.md`).
+- `TESTING.md` — company-style testing coverage, evidence, limits.
+- `ATTACK-SCENARIOS.md` — scenario catalog / coverage matrix.
 - `docs/` — documentation index, branching, project board, roadmap.
 
 ## Project
